@@ -1,6 +1,6 @@
 # Atkcat
 
-Atkcat is a web browser engine written from scratch, targeting desktop and mobile platforms.
+Atkcat is a web browser engine written from scratch, targeting desktop platforms.
 
 ## Status
 
