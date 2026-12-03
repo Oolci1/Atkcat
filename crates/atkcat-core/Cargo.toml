@@ -1,0 +1,18 @@
+[package]
+name = "atkcat-core"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+atkcat-platform = { path = "../atkcat-platform" }
+atkcat-net = { path = "../atkcat-net" }
+atkcat-dom = { path = "../atkcat-dom" }
+atkcat-css = { path = "../atkcat-css" }
+atkcat-layout = { path = "../atkcat-layout" }
+atkcat-gfx = { path = "../atkcat-gfx" }
+atkcat-js = { path = "../atkcat-js" }
+image = { version = "0.25", default-features = false, features = ["png", "jpeg", "gif", "webp"] }
+
+[lints]
+workspace = true

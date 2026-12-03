@@ -1,0 +1,12 @@
+[package]
+name = "atkcat-layout"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+atkcat-dom = { path = "../atkcat-dom" }
+atkcat-css = { path = "../atkcat-css" }
+
+[lints]
+workspace = true

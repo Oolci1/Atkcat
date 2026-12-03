@@ -1,0 +1,22 @@
+[workspace]
+resolver = "2"
+members = [
+    "crates/atkcat-platform",
+    "crates/atkcat-net",
+    "crates/atkcat-dom",
+    "crates/atkcat-css",
+    "crates/atkcat-layout",
+    "crates/atkcat-gfx",
+    "crates/atkcat-js",
+    "crates/atkcat-core",
+    "crates/atkcat-capi",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+license = "MIT OR Apache-2.0"
+authors = ["Atkcat Contributors"]
+
+[workspace.lints.rust]
+unsafe_op_in_unsafe_fn = "warn"

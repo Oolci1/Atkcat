@@ -1,0 +1,11 @@
+[package]
+name = "atkcat-js"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+atkcat-dom = { path = "../atkcat-dom" }
+
+[lints]
+workspace = true

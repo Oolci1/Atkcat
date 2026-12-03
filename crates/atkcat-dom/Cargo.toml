@@ -1,0 +1,11 @@
+[package]
+name = "atkcat-dom"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+html5ever = "0.27"
+
+[lints]
+workspace = true
