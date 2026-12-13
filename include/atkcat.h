@@ -97,6 +97,9 @@ AtkcatStatus atkcat_view_dispatch_key(
 );
 AtkcatStatus atkcat_view_set_focus(AtkcatEngine *engine, uint64_t view_id, bool focused);
 
+/* Advances JS timers / rAF callbacks and sets *out_repainted if the DOM/framebuffer changed. */
+AtkcatStatus atkcat_view_tick(AtkcatEngine *engine, uint64_t view_id, bool *out_repainted);
+
 /* Renders the view into an RGBA8888 buffer owned by the view until next render/resize/destroy. */
 AtkcatStatus atkcat_view_render(
     AtkcatEngine *engine,

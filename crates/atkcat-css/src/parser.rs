@@ -1,4 +1,4 @@
-//! CSS3 stylesheet parser with string/paren-aware scanning and `@media` support.
+//! CSS3/4 stylesheet parser with string/paren-aware scanning, `@media`, and Selectors Level 4.
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Stylesheet {
@@ -36,12 +36,30 @@ pub enum Combinator {
     GeneralSibling,
 }
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum AttrOp {
+    Exists,
+    Exact,
+    Includes,
+    DashMatch,
+    Prefix,
+    Suffix,
+    Substring,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct AttrSelector {
+    pub name: String,
+    pub op: AttrOp,
+    pub value: Option<String>,
+}
+
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct SimpleSelector {
     pub tag: Option<String>,
     pub id: Option<String>,
     pub classes: Vec<String>,
-    pub attrs: Vec<(String, Option<String>)>,
+    pub attrs: Vec<AttrSelector>,
     pub pseudos: Vec<String>,
 }
 
@@ -59,7 +77,26 @@ impl Selector {
             if simple.id.is_some() {
                 a += 1;
             }
-            b += (simple.classes.len() + simple.attrs.len() + simple.pseudos.len()) as u32;
+            b += (simple.classes.len() + simple.attrs.len()) as u32;
+            for pseudo in &simple.pseudos {
+                if let Some(inner) = pseudo
+                    .strip_prefix("not(")
+                    .or_else(|| pseudo.strip_prefix("has("))
+                    .and_then(|s| s.strip_suffix(')'))
+                {
+                    let best = split_top_level(inner, b',')
+                        .into_iter()
+                        .filter_map(|s| parse_selector(s.trim()))
+                        .map(|s| s.specificity())
+                        .max()
+                        .unwrap_or(Specificity(0, 0, 0));
+                    a += best.0;
+                    b += best.1;
+                    c += best.2;
+                } else {
+                    b += 1;
+                }
+            }
             if let Some(tag) = &simple.tag {
                 if tag != "*" {
                     c += 1;
@@ -314,11 +351,8 @@ fn parse_simple_selector(tok: &str) -> Option<SimpleSelector> {
                 if i < bytes.len() {
                     i += 1;
                 }
-                if let Some((k, v)) = inside.split_once('=') {
-                    let v = v.trim().trim_matches('"').trim_matches('\'').to_string();
-                    sel.attrs.push((k.trim().to_ascii_lowercase(), Some(v)));
-                } else if !inside.trim().is_empty() {
-                    sel.attrs.push((inside.trim().to_ascii_lowercase(), None));
+                if let Some(attr_sel) = parse_attr_selector(inside) {
+                    sel.attrs.push(attr_sel);
                 }
             }
             _ => i += 1,
@@ -326,6 +360,36 @@ fn parse_simple_selector(tok: &str) -> Option<SimpleSelector> {
     }
 
     Some(sel)
+}
+
+fn parse_attr_selector(inside: &str) -> Option<AttrSelector> {
+    let trimmed = inside.trim();
+    if trimmed.is_empty() {
+        return None;
+    }
+    let ops = [
+        ("~=", AttrOp::Includes),
+        ("|=", AttrOp::DashMatch),
+        ("^=", AttrOp::Prefix),
+        ("$=", AttrOp::Suffix),
+        ("*=", AttrOp::Substring),
+        ("=", AttrOp::Exact),
+    ];
+    for (sym, op) in ops {
+        if let Some((k, v)) = trimmed.split_once(sym) {
+            let val = v.trim().trim_matches('"').trim_matches('\'').to_string();
+            return Some(AttrSelector {
+                name: k.trim().to_ascii_lowercase(),
+                op,
+                value: Some(val),
+            });
+        }
+    }
+    Some(AttrSelector {
+        name: trimmed.to_ascii_lowercase(),
+        op: AttrOp::Exists,
+        value: None,
+    })
 }
 
 fn find_top_level_char(input: &str, start: usize, target: u8) -> Option<usize> {
@@ -382,12 +446,13 @@ fn find_matching_brace_aware(input: &str, start: usize) -> Option<usize> {
     None
 }
 
-fn split_top_level(input: &str, sep: u8) -> Vec<&str> {
+pub(crate) fn split_top_level(input: &str, sep: u8) -> Vec<&str> {
     let bytes = input.as_bytes();
     let mut out = Vec::new();
     let mut start = 0usize;
     let mut i = 0usize;
     let mut paren = 0usize;
+    let mut bracket = 0usize;
     let mut quote: Option<u8> = None;
 
     while i < bytes.len() {
@@ -406,7 +471,11 @@ fn split_top_level(input: &str, sep: u8) -> Vec<&str> {
             paren += 1;
         } else if b == b')' {
             paren = paren.saturating_sub(1);
-        } else if b == sep && paren == 0 {
+        } else if b == b'[' {
+            bracket += 1;
+        } else if b == b']' {
+            bracket = bracket.saturating_sub(1);
+        } else if b == sep && paren == 0 && bracket == 0 {
             out.push(&input[start..i]);
             start = i + 1;
         }

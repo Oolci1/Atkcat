@@ -1,13 +1,15 @@
-//! CSS3 parser, specificity cascade, `@media` queries, `var()`/`calc()`, and style resolution.
+//! CSS3/4 parser, specificity cascade, `@media` queries, `var()`/`calc()`, Flexbox/Grid/Visual properties.
 
 pub mod cascade;
 pub mod parser;
 
 pub use cascade::{
-    compute_styles, AlignItems, BoxSizing, Color, ComputedStyle, Display, EdgeSizes,
-    FlexDirection, FlexWrap, JustifyContent, Length, Overflow, Position, StyleTree, TextAlign,
-    ViewportSize,
+    compute_styles, compute_styles_with_scheme, AlignContent, AlignItems, BoxShadow, BoxSizing,
+    Color, ColorScheme, ComputedStyle, Display, EdgeSizes, FlexDirection, FlexWrap, Float,
+    Gradient, GradientStop, GridTrack, JustifyContent, Length, Overflow, Position, StyleTree,
+    TextAlign, ViewportSize,
 };
 pub use parser::{
-    parse_stylesheet, Declaration, MediaRule, Rule, Selector, Specificity, Stylesheet,
+    parse_declarations, parse_stylesheet, AttrOp, AttrSelector, Declaration, MediaRule, Rule,
+    Selector, SimpleSelector, Specificity, Stylesheet,
 };

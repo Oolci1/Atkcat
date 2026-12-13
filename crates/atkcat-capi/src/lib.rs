@@ -457,6 +457,31 @@ pub unsafe extern "C" fn atkcat_view_set_focus(
 }
 
 /// # Safety
+/// `engine` must be a valid pointer and `out_repainted` may be null.
+#[no_mangle]
+pub unsafe extern "C" fn atkcat_view_tick(
+    engine: *mut AtkcatEngine,
+    view_id: ViewId,
+    out_repainted: *mut bool,
+) -> AtkcatStatus {
+    if engine.is_null() {
+        return AtkcatStatus::InvalidArgument;
+    }
+    let eng = unsafe { &mut (*engine).inner };
+    match eng.tick(view_id) {
+        Ok(repainted) => {
+            if !out_repainted.is_null() {
+                unsafe {
+                    *out_repainted = repainted;
+                }
+            }
+            AtkcatStatus::Ok
+        }
+        Err(_) => AtkcatStatus::ViewNotFound,
+    }
+}
+
+/// # Safety
 /// `engine`, `out_pixels`, `out_width`, `out_height` must be valid non-null pointers.
 #[no_mangle]
 pub unsafe extern "C" fn atkcat_view_render(
