@@ -4,7 +4,7 @@ Atkcat is a standalone, embeddable web browser engine written from scratch in Ru
 
 ## Status
 
-**Work in progress (Milestone 1 — Early Foundation).** The engine is under active development and is **not ready for production use or complex modern SPAs** (such as YouTube, TikTok, Messenger, or Facebook) yet. APIs, file formats, and internal architecture are subject to change without notice.
+**Work in progress (Milestone 2 — Early Foundation).** The engine is under active development and is **not ready for production use or complex modern SPAs** (such as YouTube, TikTok, Messenger, or Facebook) yet. APIs, file formats, and internal architecture are subject to change without notice.
 
 ## Contributing
 
